@@ -1,7 +1,8 @@
-from itertools import product
+import sys
+sys.setrecursionlimit(10000)
 
 input = "[1->9] [0->7] [bksp] [*6] [*9] [9] [2] [oct] [/3]"
-sample_input = "[9] [*9] [/2] [1->9] [oct] [bksp]"
+tutorial_input = "[9] [*9] [/2] [1->9] [oct] [bksp]"
 
 def operator_factory(op):
 
@@ -41,22 +42,41 @@ def operator_factory(op):
     else:
         return a_factory(int(op))
 
+buttons = [operator_factory(op[1:-1]) for op in input.split(" ")]
 
-commands = [operator_factory(op[1:-1]) for op in input.split(" ")]
+def walk(presses_left, value):
 
-unique_numbers = set()
+    for button in buttons:
 
-for i in range(1,4):
-    for sequence in product(commands, repeat=i):
-
-        n = 0
+        next_value = button(value)
         
-        for command in sequence:
-            n = command(n)
+        if presses_left == 0:
+            yield value
+        else:
+            yield from walk(presses_left-1, next_value)
+
+print(
+    sum({
+        number for num_presses in (1,2,3)
+        for number in walk(num_presses, 0)
+    })
+)
 
 
-        unique_numbers.add(n)
+def forever_walk(value, candidates):
 
-print(sorted(unique_numbers))
-print(len(unique_numbers))
-print(sum(unique_numbers))
+    for button in buttons:
+
+        next_value = button(value)
+
+        if next_value > 9999 or next_value in candidates:
+            continue # skip this button
+
+        candidates.add(next_value)
+        forever_walk(next_value, candidates)
+
+    # iterator ends when all buttons either do nothing or add no new values    
+    
+    return candidates
+
+print(sum(forever_walk(0, set())))
