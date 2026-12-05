@@ -1,7 +1,7 @@
 from input import input
-from itertools import count, cycle, islice
+from itertools import count, cycle
 
-def part_1():
+def part_1_orig():
     def to_roygbv(i):
         out = []
         while True:
@@ -33,12 +33,8 @@ def part_1():
 
     return inputs
 
-#print(part_1())
 
-
-input = input.replace("\n", "")
-
-def part_2():
+def find_shortest_sequence(input):
     
     for length in count(1):
         
@@ -53,10 +49,17 @@ def part_2():
             if candidate[i] is None:
                 break
 
-        if all(color is not None for color in candidate):
+        if all(candidate):
             break
 
-    print(candidate)
     return len(candidate)
 
-print(part_2())
+# part 1
+print(
+    sum(
+        find_shortest_sequence(barcode) for barcode in input.split("\n")
+    )
+)
+
+# part_2
+print(find_shortest_sequence(input.replace("\n", "")))
