@@ -20,8 +20,7 @@ ids = sorted({
 index_to_id = {i:v for i,v in enumerate(ids)}
 id_to_index = {v:i for i,v in enumerate(ids)}
 
-# a list of the neighbors for each light
-relationships = [[] for _ in index_to_id]
+neighbors = [[] for _ in ids]
 
 for line in processed:
     
@@ -31,13 +30,13 @@ for line in processed:
     for other in others:
 
         other_index = id_to_index[(int(other))]
-        relationships[this_index].append(other_index)
-        relationships[other_index].append(this_index)
+        neighbors[this_index].append(other_index)
+        neighbors[other_index].append(this_index)
 
-perimiter_length = sum(1 for neighbors in relationships if 2 <= len(neighbors) <= 3)
+perimiter_length = sum(1 for neighbors in neighbors if 2 <= len(neighbors) <= 3)
 side_length = (perimiter_length + 4) // 4 # 41
 
-untangled = [_ for _ in range(side_length*side_length)]
+untangled = [None for _ in range(side_length*side_length)]
 
 def point(x,y):
     return untangled[y * side_length + x]
@@ -46,13 +45,12 @@ def point(x,y):
 
 
 print(
-    "\n".join(
+    ("\n" + " ".join(" || "  for _ in range(side_length)) + "\n").join(
         [
-            "-".join(str(num).zfill(4) for num in untangled[y*side_length:y*side_length+side_length]) + "\n" + " ".join(" || "  for _ in range(side_length))
+            "-".join(str(num).zfill(4) for num in untangled[y*side_length:y*side_length+side_length])
             for y in range(side_length)
         ]
     )
 )
 
-center = point(ceil(side_length//2),ceil(side_length//2))
-print(center)
+print("Center:", point(ceil(side_length//2),ceil(side_length//2)))
