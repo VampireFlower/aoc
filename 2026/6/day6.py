@@ -56,38 +56,38 @@ def print_map():
 
 
 # set top left corner
-corner_light = next(light_index for light_index in unset if len(all_neighbors[light_index]) == 2)
-point(0,0).value = corner_light
-unset.remove(corner_light)
+
 
 for y in range(side_length):
     for x in range(side_length):
-        
-        if y == 0 and x != 0:
-            next_light = next(
-                light for light in unset
-                if point(x-1,y).value in all_neighbors[light]
-                and 2 <= len(all_neighbors[light]) <= 3
-            )
-            point(x,y).value = next_light
-            unset.remove(next_light)
-        elif y > 0:
+
+        if y == 0:
+            if x == 0:
+                next_light = next(
+                    light_index for light_index in unset
+                    if len(all_neighbors[light_index]) == 2
+                )
+            else:
+                next_light = next(
+                    light for light in unset
+                    if point(x-1,y).value in all_neighbors[light]
+                    and 2 <= len(all_neighbors[light]) <= 3
+                )
+        else:
             if x == 0:
                 next_light = next(
                     light for light in unset
                     if point(x,y-1).value in all_neighbors[light]
                     and 2 <= len(all_neighbors[light]) <= 3
                 )
-                point(x,y).value = next_light
-                unset.remove(next_light)
-            elif x != 0:
+            else:
                 next_light = next(
                     light for light in unset
                     if point(x-1,y).value in all_neighbors[light]
                     and point(x,y-1).value in all_neighbors[light]
                 )
-                point(x,y).value = next_light
-                unset.remove(next_light)
+        point(x,y).value = next_light
+        unset.remove(next_light)
 
 print_map()
 
