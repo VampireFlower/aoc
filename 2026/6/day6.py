@@ -59,10 +59,10 @@ class Map:
         return x,y
     
     def point(self, x, y):
-        if x > side_length or y > side_length:
-            return c_int(-1)
+        if 0 <= x < side_length or 0 <= y < side_length:
+            return self.map[y * side_length + x]            
         else:
-            return self.map[y * side_length + x]
+            return c_int(-1)
     
     def rotate_90(self):
 
