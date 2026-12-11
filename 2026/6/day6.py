@@ -38,26 +38,56 @@ for line in processed:
 perimiter_length = sum(1 for neighbors in all_neighbors if 2 <= len(neighbors) <= 3)
 side_length = (perimiter_length + 4) // 4 # 41
 
-untangled = [c_int(0) for i in range(side_length*side_length)]
+
 unset = set(index_to_id)
 
-def point(x,y):
-    return untangled[y * side_length + x]
+class Map:
 
-def print_map():
-    print(
-        ("\n" + " ".join(" || "  for _ in range(side_length)) + "\n").join(
+    def __init__(self):
+        self.map = [c_int(0) for i in range(side_length*side_length)]
+
+    def __str__(self):
+        return ("\n" + " ".join(" || "  for _ in range(side_length)) + "\n").join(
             [
-                "-".join(str(index_to_id[num.value]).zfill(4) for num in untangled[y*side_length:y*side_length+side_length])
+                "-".join(str(index_to_id[num.value]).zfill(4) for num in self.map[y*side_length:y*side_length+side_length])
                 for y in range(side_length)
             ]
         )
-    )
+    
+    def position_of(self, id):
+        y,x = divmod(next(i for i, n in enumerate(self.map) if index_to_id[n.value] == id), side_length)
+        return x,y
+    
+    def point(self, x, y):
+        if x > side_length or y > side_length:
+            return c_int(-1)
+        else:
+            return self.map[y * side_length + x]
+    
+    def rotate_90(self):
+
+        new = Map()
+
+        for old_x in range(side_length):
+            for new_x, old_y in enumerate(range(side_length - 1, -1, -1)):
+                new.point(new_x,old_x).value = self.point(old_x,old_y).value
+
+        return new
+    
+    def flip(self):
+
+        new = Map()
+
+        for y in range(side_length):
+            for new_x, old_x in enumerate(range(side_length - 1, -1, -1)):
+                new.point(new_x,y).value = self.point(old_x,y).value
+
+        return new
 
 
-# set top left corner
+untangled = Map()
 
-
+# part 1
 for y in range(side_length):
     for x in range(side_length):
 
@@ -70,25 +100,54 @@ for y in range(side_length):
             else:
                 next_light = next(
                     light for light in unset
-                    if point(x-1,y).value in all_neighbors[light]
+                    if untangled.point(x-1,y).value in all_neighbors[light]
                     and 2 <= len(all_neighbors[light]) <= 3
                 )
         else:
             if x == 0:
                 next_light = next(
                     light for light in unset
-                    if point(x,y-1).value in all_neighbors[light]
+                    if untangled.point(x,y-1).value in all_neighbors[light]
                     and 2 <= len(all_neighbors[light]) <= 3
                 )
             else:
                 next_light = next(
                     light for light in unset
-                    if point(x-1,y).value in all_neighbors[light]
-                    and point(x,y-1).value in all_neighbors[light]
+                    if untangled.point(x-1,y).value in all_neighbors[light]
+                    and untangled.point(x,y-1).value in all_neighbors[light]
                 )
-        point(x,y).value = next_light
+        untangled.point(x,y).value = next_light
         unset.remove(next_light)
 
-print_map()
+print(str(untangled))
+print("Center:", index_to_id[untangled.point(ceil(side_length//2),ceil(side_length//2)).value])
+# print(str(untangled.rotate_90()))
 
-print("Center:", index_to_id[point(ceil(side_length//2),ceil(side_length//2)).value])
+"""
+The light with ID 1 goes at coordinates 47,30.
+The light with ID 2 goes at coordinates 29,59.
+The light with ID 3 goes at coordinates 56,35.
+"""
+def correct_orientation(map):
+
+    one_to_two = (-18,29)
+    two_to_three = (27, -24)
+    three_to_one = (-9, -5)
+
+    for _ in range(2):
+        for _ in range (4):
+            x, y = map.position_of(1)
+            assert index_to_id[map.point(x,y).value] == 1
+            two = map.point(x + one_to_two[0],y + one_to_two[1])
+            if two.value == id_to_index[2]:
+                three = map.point(x + one_to_two[0] + two_to_three[0],y + one_to_two[1] + two_to_three[1])
+                if three.value == id_to_index[3]:
+                    return map
+            map = map.rotate_90()
+        map = map.flip()
+
+
+untangled = correct_orientation(untangled)
+x1, y1 = untangled.position_of(1)
+x2, y2 = untangled.position_of(2026)
+print(f"2026 is at ({47 + x2 - x1},{30 + y2 - y1})")
